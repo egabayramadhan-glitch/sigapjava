@@ -1,0 +1,12 @@
+com\mycompany\sigap\dao\WargaDAO.class
+com\mycompany\sigap\Sigap.class
+com\mycompany\sigap\view\BerandaView.class
+com\mycompany\sigap\dao\AgendaDAO.class
+com\mycompany\sigap\view\AdminView.class
+com\mycompany\sigap\model\Laporan.class
+com\mycompany\sigap\service\SigapService.class
+com\mycompany\sigap\dao\LaporanDAO.class
+com\mycompany\sigap\model\Agenda.class
+com\mycompany\sigap\model\Warga.class
+com\mycompany\sigap\util\ReportUtil.class
+com\mycompany\sigap\util\SpringContext.class
