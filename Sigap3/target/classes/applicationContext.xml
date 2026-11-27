@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+         http://www.springframework.org/schema/tx https://www.springframework.org/schema/tx/spring-tx.xsd">
+
+    <!-- 1. DataSource (koneksi MySQL; dulu ada di hibernate.cfg.xml) -->
+    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+        <property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/>
+        <property name="url" value="jdbc:mysql://localhost:3306/db_sigap?createDatabaseIfNotExist=true"/>
+        <property name="username" value="root"/>
+        <property name="password" value=""/>
+    </bean>
+
+    <!-- 2. EntityManagerFactory (Hibernate sebagai JPA provider; entity di-scan otomatis) -->
+    <bean id="entityManagerFactory"
+          class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+        <property name="dataSource" ref="dataSource"/>
+        <property name="packagesToScan" value="com.mycompany.sigap.model"/>
+        <property name="jpaVendorAdapter">
+            <bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter"/>
+        </property>
+        <property name="jpaProperties">
+            <props>
+                <prop key="hibernate.hbm2ddl.auto">update</prop>
+                <prop key="hibernate.show_sql">true</prop>
+            </props>
+        </property>
+    </bean>
+
+    <!-- 3. EntityManager bersama (thread-safe proxy, terikat ke transaksi yang sedang berjalan) -->
+    <bean id="entityManager" class="org.springframework.orm.jpa.support.SharedEntityManagerBean">
+        <property name="entityManagerFactory" ref="entityManagerFactory"/>
+    </bean>
+
+    <!-- 4. Transaction Manager + aktifkan @Transactional -->
+    <bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager">
+        <property name="entityManagerFactory" ref="entityManagerFactory"/>
+    </bean>
+    <tx:annotation-driven transaction-manager="transactionManager"/>
+
+    <!-- 5. DAO (Setter Injection: EntityManager) -->
+    <bean id="laporanDAO" class="com.mycompany.sigap.dao.LaporanDAO">
+        <property name="entityManager" ref="entityManager"/>
+    </bean>
+    <bean id="agendaDAO" class="com.mycompany.sigap.dao.AgendaDAO">
+        <property name="entityManager" ref="entityManager"/>
+    </bean>
+    <bean id="wargaDAO" class="com.mycompany.sigap.dao.WargaDAO">
+        <property name="entityManager" ref="entityManager"/>
+    </bean>
+
+    <bean id="jadwalDAO" class="com.mycompany.sigap.dao.JadwalDAO">
+        <property name="entityManager" ref="entityManager"/>
+    </bean>
+
+    <!-- 6. Service (Setter Injection: DAO) -->
+    <bean id="sigapService" class="com.mycompany.sigap.service.SigapService">
+        <property name="laporanDAO" ref="laporanDAO"/>
+        <property name="agendaDAO" ref="agendaDAO"/>
+        <property name="wargaDAO" ref="wargaDAO"/>
+        <property name="jadwalDAO" ref="jadwalDAO"/>
+    </bean>
+</beans>
